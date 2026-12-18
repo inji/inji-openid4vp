@@ -117,6 +117,13 @@ class PreRegisteredSchemeAuthorizationRequestHandler(
                     className,
                     OpenID4VPErrorCodes.INVALID_REQUEST_OBJECT
                 )
+            if (!byKid.isSigningKeyFor(algorithm)) {
+                throw OpenID4VPExceptions.PublicKeyResolutionFailed(
+                    "Public key extraction failed - key with kid: $kid is not a signing key for algorithm: ${algorithm.name}",
+                    className,
+                    OpenID4VPErrorCodes.INVALID_REQUEST_OBJECT
+                )
+            }
             return byKid.toJavaPublicKey()
         }
 
@@ -149,6 +156,13 @@ class PreRegisteredSchemeAuthorizationRequestHandler(
         }
     }
 
+
+    private fun Jwk.isSigningKeyFor(algorithm: SignatureAlgorithm): Boolean {
+        val isSigningUse = use == null || use == "sig"
+        val isMatchingAlg = alg == null || alg == algorithm.value ||
+                (algorithm == SignatureAlgorithm.EdDSA && alg == "Ed25519")
+        return isSigningUse && isMatchingAlg && supports(algorithm)
+    }
 
     private fun Jwk.toJavaPublicKey(): PublicKey {
         return when (kty.uppercase()) {

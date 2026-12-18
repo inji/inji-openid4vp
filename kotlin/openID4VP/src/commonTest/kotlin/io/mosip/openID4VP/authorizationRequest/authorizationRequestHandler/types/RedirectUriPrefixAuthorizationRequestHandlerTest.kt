@@ -283,60 +283,76 @@ class RedirectUriPrefixAuthorizationRequestHandlerTest {
     }
 
     @Test
-    fun `validateAndParseRequestFields should succeed with iar-post when redirect_uri is present`() {
-        val modifiedParams = authorizationRequestParameters.toMutableMap()
-        modifiedParams[RESPONSE_MODE.value] = "iar-post"
-        modifiedParams[REDIRECT_URI.value] = "https://example.com/redirect"
-        assertDoesNotThrow { createHandler(modifiedParams).validateAndParseRequestFields() }
+    fun `validateClientAuthenticity should succeed with IAR and IAE response modes`() {
+        listOf(
+            "iar-post",
+            "iar-post.jwt",
+            "iae_post",
+            "iae_post.jwt"
+        ).forEach { responseMode ->
+            val modifiedParams = authorizationRequestParameters.toMutableMap()
+            modifiedParams[RESPONSE_MODE.value] = responseMode
+
+            assertDoesNotThrow {
+                createHandler(modifiedParams).validateClientAuthenticity()
+            }
+        }
     }
 
     @Test
-    fun `validateAndParseRequestFields should succeed with iar-post_jwt when redirect_uri is present`() {
-        val modifiedParams = authorizationRequestParameters.toMutableMap()
-        modifiedParams[RESPONSE_MODE.value] = responseMode
-        modifiedParams[REDIRECT_URI.value] = "https://example.com/redirect"
+    fun `validateAndParseRequestFields should succeed with IAR and IAE response modes when redirect_uri is present`() {
+        listOf(
+            "iar-post",
+            "iar-post.jwt",
+            "iae_post",
+            "iae_post.jwt"
+        ).forEach { responseMode ->
+            val modifiedParams = authorizationRequestParameters.toMutableMap()
+            modifiedParams[RESPONSE_MODE.value] = responseMode
+            modifiedParams[REDIRECT_URI.value] = "https://example.com/redirect"
 
-        assertDoesNotThrow {
-            createHandler(modifiedParams).validateAndParseRequestFields()
+            assertDoesNotThrow {
+                createHandler(modifiedParams).validateAndParseRequestFields()
+            }
         }
     }
-}
+
 
     @Test
-fun `validateAndParseRequestFields should succeed with IAR and IAE response modes when response_uri is missing`() {
-    listOf(
-        "iar-post",
-        "iar-post.jwt",
-        "iae_post",
-        "iae_post.jwt"
-    ).forEach { responseMode ->
-        val modifiedParams = authorizationRequestParameters.toMutableMap()
-        modifiedParams[RESPONSE_MODE.value] = responseMode
-        modifiedParams.remove(RESPONSE_URI.value)
+    fun `validateAndParseRequestFields should succeed with IAR and IAE response modes when response_uri is missing`() {
+        listOf(
+            "iar-post",
+            "iar-post.jwt",
+            "iae_post",
+            "iae_post.jwt"
+        ).forEach { responseMode ->
+            val modifiedParams = authorizationRequestParameters.toMutableMap()
+            modifiedParams[RESPONSE_MODE.value] = responseMode
+            modifiedParams.remove(RESPONSE_URI.value)
 
-        assertDoesNotThrow {
-            createHandler(modifiedParams).validateAndParseRequestFields()
+            assertDoesNotThrow {
+                createHandler(modifiedParams).validateAndParseRequestFields()
+            }
         }
     }
-}
 
-  @Test
-fun `validateAndParseRequestFields should succeed with IAR and IAE response modes when response_uri doesn't match client_id`() {
-    listOf(
-        "iar-post",
-        "iar-post.jwt",
-        "iae_post",
-        "iae_post.jwt"
-    ).forEach { responseMode ->
-        val modifiedParams = authorizationRequestParameters.toMutableMap()
-        modifiedParams[RESPONSE_MODE.value] = responseMode
-        modifiedParams[RESPONSE_URI.value] = "https://different-domain.com/response"
+    @Test
+    fun `validateAndParseRequestFields should succeed with IAR and IAE response modes when response_uri doesn't match client_id`() {
+        listOf(
+            "iar-post",
+            "iar-post.jwt",
+            "iae_post",
+            "iae_post.jwt"
+        ).forEach { responseMode ->
+            val modifiedParams = authorizationRequestParameters.toMutableMap()
+            modifiedParams[RESPONSE_MODE.value] = responseMode
+            modifiedParams[RESPONSE_URI.value] = "https://different-domain.com/response"
 
-        assertDoesNotThrow {
-            createHandler(modifiedParams).validateAndParseRequestFields()
+            assertDoesNotThrow {
+                createHandler(modifiedParams).validateAndParseRequestFields()
+            }
         }
     }
-}
 
     @Test
     fun `validateClientAuthenticity rejects an unsupported response mode`() {

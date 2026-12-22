@@ -328,7 +328,7 @@ class MdocCredentialUtilsTest {
 
     @Test
     fun `extractMdocKeyReferenceAndAlg infers the algorithm from the curve when alg is absent`() {
-        mapOf(1L to "ES256", 6L to "EdDSA").forEach { (curve, expectedJoseAlg) ->
+        mapOf(1L to "ES256", 6L to "EdDSA", 7L to "EdDSA").forEach { (curve, expectedJoseAlg) ->
             val credential = mdocWithDeviceKey(deviceKey(crv = UnsignedInteger(curve)))
 
             assertEquals(expectedJoseAlg, MdocCredentialUtils.extractMdocKeyReferenceAndAlg(credential, className).second)

@@ -143,7 +143,7 @@ internal object MdocCredentialUtils {
 
             when (crv) {
                 1 -> "ES256"   // P-256
-                6 -> "EdDSA"   // Ed25519
+                6, 7 -> "EdDSA"   // Ed25519, Ed448
                 else -> throw InvalidData("Unsupported crv $crv", className)
             }
         }

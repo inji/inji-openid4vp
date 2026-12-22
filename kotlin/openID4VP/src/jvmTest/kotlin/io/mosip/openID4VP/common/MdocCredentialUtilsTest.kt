@@ -337,12 +337,14 @@ class MdocCredentialUtilsTest {
 
     @Test
     fun `extractMdocKeyReferenceAndAlg rejects an unsupported curve`() {
-        val credential = mdocWithDeviceKey(deviceKey(crv = UnsignedInteger(9)))
+        listOf(9L, 4294967297L, 4294967302L, 4294967303L).forEach { curve ->
+            val credential = mdocWithDeviceKey(deviceKey(crv = UnsignedInteger(curve)))
 
-        val exception = assertFailsWith<OpenID4VPExceptions.InvalidData> {
-            MdocCredentialUtils.extractMdocKeyReferenceAndAlg(credential, className)
+            val exception = assertFailsWith<OpenID4VPExceptions.InvalidData>("crv $curve") {
+                MdocCredentialUtils.extractMdocKeyReferenceAndAlg(credential, className)
+            }
+            assertEquals("Unsupported crv $curve", exception.message)
         }
-        assertEquals("Unsupported crv 9", exception.message)
     }
 
     @Test
